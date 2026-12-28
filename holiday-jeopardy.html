@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Holiday Jeopardy</title>
+<meta name="claude:search" content="A blank Jeopardy-style quiz game board with a Christmas and New Year theme. Players pick a clue, reveal the answer and score teams; answered tiles turn gray. Also called a holiday trivia game.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@600;800;900&display=swap">
+<style>
+:root{--night:#0b1a33;--red:#b3122f;--green:#0f6b43;--gold:#ffd36b;--snow:#fdfaf2;--gray:#4a5263}
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;display:flex;flex-direction:column;gap:12px;padding:10px 16px 16px;font-family:Nunito,system-ui,sans-serif;color:var(--snow);background:radial-gradient(ellipse at top,#1d3a6b,var(--night) 70%) fixed var(--night)}
+h1,h2{font-family:'Mountains of Christmas',Georgia,serif;color:var(--gold);text-align:center}
+h1{font-size:clamp(28px,4.5vw,52px);text-shadow:0 3px 0 var(--red)}
+button,input{font:inherit}
+button{cursor:pointer;border:0;border-radius:8px;padding:7px 14px;font-weight:800;background:var(--snow);color:var(--night)}
+button:focus-visible,input:focus-visible{outline:3px solid #7fd8ff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.lights{display:flex;justify-content:space-between;overflow:hidden;border-top:2px solid #2f4a3a;margin:-4px -16px 0}
+.lights i{flex:none;width:11px;height:17px;border-radius:50%;background:var(--c);box-shadow:0 0 12px 2px var(--c);animation:twinkle 1.8s infinite alternate}
+.lights i:nth-child(4n+1){--c:#ff4d5e}.lights i:nth-child(4n+2){--c:#ffd36b;animation-delay:.45s}.lights i:nth-child(4n+3){--c:#3ee08a;animation-delay:.9s}.lights i:nth-child(4n){--c:#6fc3ff;animation-delay:1.35s}
+@keyframes twinkle{to{opacity:.35}}
+.flake{position:fixed;top:-20px;pointer-events:none;color:#fff;opacity:.5;animation:fall linear infinite;z-index:0}
+@keyframes fall{to{transform:translate(40px,110vh) rotate(360deg)}}
+</style>
+<div class="lights" id="lights" aria-hidden="true"></div>
+<h1>🎄 Holiday Jeopardy 🎆</h1>
+
+<style>
+#scores{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;position:sticky;top:0;z-index:2;padding:4px 0}
+.team{flex:1 1 170px;max-width:260px;text-align:center;border-radius:12px;padding:6px 10px 8px;background:var(--green);border:3px solid var(--gold)}
+.team:nth-child(odd){background:var(--red)}
+.team input{width:100%;background:transparent;border:0;border-bottom:1px dashed #ffffff80;color:inherit;text-align:center;font-weight:800}
+.team output{display:block;font-size:clamp(26px,3.5vw,42px);font-weight:900;font-variant-numeric:tabular-nums}
+.team button{padding:0 12px;background:#ffffff2e;color:var(--snow)}
+.lead{box-shadow:0 0 18px var(--gold)}
+</style>
+<section id="scores" aria-label="Team scores"></section>
+
+<style>
+#board{display:grid;grid-auto-flow:column;grid-template-rows:minmax(64px,auto) repeat(5,minmax(58px,1fr));grid-auto-columns:minmax(120px,1fr);gap:8px;flex:1;overflow-x:auto;position:relative;z-index:1}
+.cat{display:flex;align-items:center;justify-content:center;text-align:center;padding:6px;border-radius:10px;background:var(--snow);color:var(--red);font-weight:900;text-transform:uppercase;border-bottom:5px solid var(--green);overflow-wrap:anywhere}
+.tile{font-size:clamp(24px,3.4vw,46px);font-weight:900;color:var(--gold);background:linear-gradient(160deg,#c5173a,#800a20);border:2px solid #ffd36b99;text-shadow:0 3px 0 #0006}
+.tile:nth-child(even){background:linear-gradient(160deg,#148554,#094a2e)}
+.tile:hover{filter:brightness(1.2)}
+.tile.used{background:var(--gray);color:#aab1c0;border-color:#6b7385;text-shadow:none;text-decoration:line-through;opacity:.65}
+</style>
+<main id="board"></main>
+
+<style>
+footer{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;position:relative;z-index:1}
+</style>
+<footer>
+<button id="add">＋ Add team</button>
+<button id="remove">− Remove team</button>
+<button id="final">⭐ Final Jeopardy</button>
+<button id="reset">↺ New game</button>
+</footer>
+
+<style>
+dialog{margin:auto;width:min(900px,94vw);max-height:92vh;overflow:auto;border:5px solid var(--gold);border-radius:18px;background:var(--night);color:var(--snow);padding:22px;text-align:center}
+dialog::backdrop{background:#000b}
+#clue{font-size:clamp(24px,4vw,44px);font-weight:900;margin:28px 0;white-space:pre-wrap}
+#answer{font-size:clamp(20px,3vw,34px);color:var(--gold);margin-bottom:18px;white-space:pre-wrap}
+.rows{display:grid;gap:8px;margin:16px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
+.row b{min-width:140px;text-align:right;overflow-wrap:anywhere}
+.row input{width:110px;border-radius:8px;border:0;padding:6px}
+.row button[aria-pressed=true].yes{background:#3ee08a}
+.row button[aria-pressed=true].no{background:#ff6b78}
+.actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+</style>
+<dialog id="dlg" aria-labelledby="dtitle">
+<h2 id="dtitle"></h2>
+<p id="clue"></p>
+<button id="reveal">Reveal answer</button>
+<p id="answer" hidden></p>
+<div class="rows" id="rows"></div>
+<div class="actions">
+<button id="done">✔ Done</button>
+<button id="back">Put back on board</button>
+</div>
+</dialog>
+
+<script>
+/* ===== QUESTIONS GO HERE: q = clue shown, a = answer. Rows run from 100 to 500. ===== */
+const VALUES=[100,200,300,400,500];
+const CATEGORIES=[1,2,3,4,5].map(n=>({name:'Category '+n,clues:VALUES.map(()=>({q:'',a:''}))}));
+const FINAL={category:'Final category',q:'',a:''};
+/* ===== end of questions ===== */
+
+const KEY='holiday-jeopardy-v1',$=id=>document.getElementById(id);
+const fresh=()=>({teams:[1,2,3].map(n=>({id:n,name:'Team '+n,adj:0})),next:4,results:{},used:{},wagers:{}});
+let S,open=null;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const value=k=>k==='final'?null:VALUES[+k.split('-')[1]];
+const score=t=>Object.entries(S.results).reduce((sum,[k,r])=>sum+(r[t.id]||0)*(k==='final'?(S.wagers[t.id]||0):value(k)),t.adj);
+const el=(tag,props={})=>Object.assign(document.createElement(tag),props);
+
+function drawScores(){
+  const totals=S.teams.map(score),max=Math.max(...totals);
+  $('scores').replaceChildren(...S.teams.map((t,i)=>{
+    const card=el('div',{className:'team'+(max>0&&totals[i]===max?' lead':'')});
+    const name=el('input',{value:t.name,ariaLabel:'Team name',maxLength:24,oninput:()=>{t.name=name.value;save()}});
+    const bump=d=>el('button',{textContent:d>0?'+100':'−100',onclick:()=>{t.adj+=d;save();drawScores()}});
+    card.append(name,el('output',{textContent:totals[i]}),bump(-100),' ',bump(100));
+    return card;
+  }));
+}
+function drawBoard(){
+  $('board').replaceChildren(...CATEGORIES.flatMap((c,ci)=>[
+    el('div',{className:'cat',textContent:c.name}),
+    ...VALUES.map((v,ri)=>{
+      const k=ci+'-'+ri,used=!!S.used[k];
+      return el('button',{className:'tile'+(used?' used':''),textContent:v,ariaLabel:c.name+' for '+v+(used?', answered':''),onclick:()=>openClue(k)});
+    })
+  ]));
+}
+function drawRows(){
+  const isFinal=open==='final';
+  $('rows').replaceChildren(...S.teams.map(t=>{
+    const row=el('div',{className:'row'}),r=S.results[open]||{};
+    row.append(el('b',{textContent:t.name+' ('+score(t)+')'}));
+    if(isFinal){
+      const w=el('input',{type:'number',min:0,placeholder:'Wager',value:S.wagers[t.id]??'',ariaLabel:'Wager for '+t.name});
+      w.onchange=()=>{S.wagers[t.id]=Math.max(0,Math.floor(+w.value)||0);save();drawScores();drawRows()};
+      row.append(w);
+    }
+    [[1,'yes','✓ Correct'],[-1,'no','✗ Wrong']].forEach(([sign,cls,label])=>{
+      const b=el('button',{className:cls,textContent:label,onclick:()=>{
+        const res=S.results[open]??={};
+        res[t.id]=res[t.id]===sign?0:sign;
+        save();drawScores();drawRows();
+      }});
+      b.setAttribute('aria-pressed',r[t.id]===sign);
+      row.append(b);
+    });
+    return row;
+  }));
+}
+function openClue(k){
+  open=k;
+  const isFinal=k==='final';
+  const [ci,ri]=isFinal?[]:k.split('-').map(Number);
+  const c=isFinal?FINAL:CATEGORIES[ci].clues[ri];
+  $('dtitle').textContent=isFinal?'⭐ Final Jeopardy: '+FINAL.category:CATEGORIES[ci].name+' for '+VALUES[ri];
+  $('clue').textContent=c.q||'Your question will appear here';
+  $('answer').textContent=c.a||'Your answer will appear here';
+  $('answer').hidden=true;$('reveal').hidden=false;$('back').hidden=isFinal;
+  drawRows();
+  $('dlg').showModal();
+}
+
+$('reveal').onclick=()=>{$('answer').hidden=false;$('reveal').hidden=true};
+$('done').onclick=()=>{if(open!=='final')S.used[open]=true;save();drawBoard();$('dlg').close()};
+$('back').onclick=()=>{delete S.used[open];delete S.results[open];save();drawScores();drawBoard();$('dlg').close()};
+$('final').onclick=()=>openClue('final');
+$('add').onclick=()=>{if(S.teams.length<6){S.teams.push({id:S.next,name:'Team '+S.next,adj:0});S.next++;save();drawScores()}};
+$('remove').onclick=()=>{if(S.teams.length>2){S.teams.pop();save();drawScores()}};
+let armed;
+$('reset').onclick=()=>{
+  const b=$('reset');
+  if(!armed){b.textContent='Click again to clear scores';armed=setTimeout(()=>{armed=0;b.textContent='↺ New game'},3000);return}
+  clearTimeout(armed);armed=0;b.textContent='↺ New game';
+  const names=S.teams.map(t=>({...t,adj:0}));
+  S={...fresh(),teams:names,next:S.next};save();drawScores();drawBoard();
+};
+
+for(let i=0;i<24;i++)$('lights').append(el('i'));
+for(let i=0;i<28;i++){
+  const f=el('span',{className:'flake',textContent:'❄',ariaHidden:'true'});
+  f.style.cssText=`left:${Math.random()*100}vw;font-size:${8+Math.random()*14}px;animation-duration:${9+Math.random()*12}s;animation-delay:-${Math.random()*20}s`;
+  document.body.append(f);
+}
+function start(data){
+  let saved=data&&data.teams?data:null;
+  if(!saved)try{saved=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  S=saved&&saved.teams?saved:fresh();
+  drawScores();drawBoard();
+}
+window.claude?.hot?.snapshot(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+</script>
+</body>
+</html>
