@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Holiday Jeopardy</title>
 <meta name="claude:search" content="A blank Jeopardy-style quiz game board with a Christmas and New Year theme. Players pick a clue, reveal the answer and score teams; answered tiles turn gray. Also called a holiday trivia game.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@600;800;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Nunito:wght@600;800;900&display=swap">
 <style>
 :root{--night:#0b1a33;--red:#b3122f;--green:#0f6b43;--gold:#ffd36b;--snow:#fdfaf2;--gray:#4a5263}
 *{box-sizing:border-box;margin:0;padding:0}
 body{height:100vh;height:100dvh;display:flex;flex-direction:column;gap:clamp(4px,1.2vh,12px);padding:clamp(4px,1.3vh,10px) 16px clamp(6px,1.5vh,16px);overflow:hidden;font-family:Nunito,system-ui,sans-serif;color:var(--snow);background:radial-gradient(ellipse at top,#1d3a6b,var(--night) 70%) fixed var(--night)}
-h1,h2{font-family:'Mountains of Christmas',Georgia,serif;color:var(--gold);text-align:center}
+h1,h2{font-family:'Dancing Script','Brush Script MT',cursive;color:var(--gold);text-align:center}
 h1{font-size:clamp(24px,6vh,52px);text-shadow:0 3px 0 var(--red)}
 button,input{font:inherit}
 button{cursor:pointer;border:0;border-radius:8px;padding:7px 14px;font-weight:800;background:var(--snow);color:var(--night)}
@@ -89,12 +89,62 @@ dialog::backdrop{background:#000b}
 <script>
 /* ===== QUESTIONS GO HERE: q = clue shown, a = answer. Rows run from 100 to 500. ===== */
 const VALUES=[100,200,300,400,500];
-const CATEGORIES=[1,2,3,4,5].map(n=>({name:'Category '+n,clues:VALUES.map(()=>({q:'',a:''}))}));
-const FINAL={category:'Final category',q:'',a:''};
+const CATEGORIES=['Traditions','Movies & Music','Characters','Food','Happy New Year'].map(name=>({name,clues:VALUES.map(()=>({q:'',a:''}))}));
+CATEGORIES[0].clues[0].q='True or False: Christmas is ranked #1 on the list of America’s favorite holidays.';
+CATEGORIES[0].clues[0].a='True';
+CATEGORIES[0].clues[1].q='What does Christmas celebrate?';
+CATEGORIES[0].clues[1].a='The birth of Jesus Christ';
+CATEGORIES[0].clues[2].q='What do children typically get in their stockings if they are on the naughty list?';
+CATEGORIES[0].clues[2].a='A lump of coal';
+CATEGORIES[0].clues[3].q='What country started the tradition of putting up a Christmas tree?';
+CATEGORIES[0].clues[3].a='Germany';
+CATEGORIES[0].clues[4].q='What is the traditional German ornament hidden inside a Christmas tree that rewards the first child to find it with good luck?';
+CATEGORIES[0].clues[4].a='A glass pickle';
+CATEGORIES[1].clues[0].q="According to a popular animated movie, which train carries kids to the North Pole on Christmas Eve?";
+CATEGORIES[1].clues[0].a="The Polar Express";
+CATEGORIES[1].clues[1].q="Finish the lyrics: “Jingle bell, jingle bell, jingle bell rock/Jingle bells swing and jingle bells _?_(100 pts)/Snowin' and blowin' up bushels of fun/Now the jingle hop has _?_(100 pts)”";
+CATEGORIES[1].clues[1].a="1. Ring, 2. Begun";
+CATEGORIES[1].clues[2].q="In the movie “Santa Claus Is Comin’ To Town”, what job does Mrs. Claus have before she meets Santa Claus?";
+CATEGORIES[1].clues[2].a="A schoolteacher";
+CATEGORIES[1].clues[3].q="Finish the lyrics: “The weather outside is frightful/But the fire is so _?_(250 pts)/Since we've no place to go/Let it _?_(250 pts)”";
+CATEGORIES[1].clues[3].a="1. Delightful, 2. Snow";
+CATEGORIES[1].clues[4].q="Which holiday song was ranked No. 1 globally on Spotify in 2026?";
+CATEGORIES[1].clues[4].a="“Last Christmas”";
+CATEGORIES[2].clues[0].q="Santa has a reindeer with a red nose. What is his name?";
+CATEGORIES[2].clues[0].a="Rudolph";
+CATEGORIES[2].clues[1].q="Which popular Christmas character supposedly “stole Christmas”?";
+CATEGORIES[2].clues[1].a="The Grinch";
+CATEGORIES[2].clues[2].q="What toy hides around the house and reports to Santa on who has been naughty or nice?";
+CATEGORIES[2].clues[2].a="The Elf on the Shelf";
+CATEGORIES[2].clues[3].q="According to tradition, there are nine reindeers that guide Santa’s sleigh. One of them of Rudolph. Name the other eight. (50 points for each name)";
+CATEGORIES[2].clues[3].a="Dasher, Dancer, Prancer, Vixen, Comet, Cupid, Donner, Blitzen";
+CATEGORIES[2].clues[4].q="What magical object makes Frosty the Snowman come to life?";
+CATEGORIES[2].clues[4].a="An old silk hat";
+CATEGORIES[3].clues[0].q="What is the standard candy cane flavor?";
+CATEGORIES[3].clues[0].a="Peppermint";
+CATEGORIES[3].clues[1].q="In the early 1800s, the first gingerbread houses were inspired by which famous fairy tale?";
+CATEGORIES[3].clues[1].a="Hansel and Gretel";
+CATEGORIES[3].clues[2].q="What small object is hidden inside a British Christmas pudding?";
+CATEGORIES[3].clues[2].a="A silver coin";
+CATEGORIES[3].clues[3].q="Which fruit is traditionally put inside a Christmas stocking?";
+CATEGORIES[3].clues[3].a="Orange/Tangerine";
+CATEGORIES[3].clues[4].q="Stollen is the traditional Christmas bread of which country?";
+CATEGORIES[3].clues[4].a="Germany";
+CATEGORIES[4].clues[0].q="Where is the most famous New Year’s ball drop in the U.S. held?";
+CATEGORIES[4].clues[0].a="Times Square in NYC";
+CATEGORIES[4].clues[1].q="In Spain, what fruit do people eat 12 of at midnight for good luck in each month of the coming year?";
+CATEGORIES[4].clues[1].a="Grapes";
+CATEGORIES[4].clues[2].q="According to Forbes, what are the top three New Year’s resolutions for 2027? (100 pts for each answer)";
+CATEGORIES[4].clues[2].a="Improve finances, lose weight, get better sleep";
+CATEGORIES[4].clues[3].q="When was New Year’s Day celebrated in ancient Rome?";
+CATEGORIES[4].clues[3].a="March 1st";
+CATEGORIES[4].clues[4].q="In Japan, how many times are Buddhist temple bells rung at midnight on New Year’s Eve?";
+CATEGORIES[4].clues[4].a="108 times";
+const FINAL={category:'Final category',q:'In February 2027, the Lunar New Year transitions from the Year of the Horse into the Year of this zodiac animal:',a:'Goat/Sheep/Ram'};
 /* ===== end of questions ===== */
 
 const KEY='holiday-jeopardy-v1',$=id=>document.getElementById(id);
-const fresh=()=>({teams:[1,2,3].map(n=>({id:n,name:'Team '+n,adj:0})),next:4,results:{},used:{},wagers:{}});
+const fresh=()=>({teams:[1,2,3,4].map(n=>({id:n,name:'Team '+n,adj:0})),next:5,results:{},used:{},wagers:{}});
 let S,open=null;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const value=k=>k==='final'?null:VALUES[+k.split('-')[1]];
@@ -106,8 +156,8 @@ function drawScores(){
   $('scores').replaceChildren(...S.teams.map((t,i)=>{
     const card=el('div',{className:'team'+(max>0&&totals[i]===max?' lead':'')});
     const name=el('input',{value:t.name,ariaLabel:'Team name',maxLength:24,oninput:()=>{t.name=name.value;save()}});
-    const bump=d=>el('button',{textContent:d>0?'+100':'−100',onclick:()=>{t.adj+=d;save();drawScores()}});
-    card.append(name,el('output',{textContent:totals[i]}),bump(-100),' ',bump(100));
+    const bump=d=>el('button',{textContent:d>0?'+50':'−50',onclick:()=>{t.adj+=d;save();drawScores()}});
+    card.append(name,el('output',{textContent:totals[i]}),bump(-50),' ',bump(50));
     return card;
   }));
 }
@@ -150,12 +200,24 @@ function openClue(k){
   $('dtitle').textContent=isFinal?'⭐ Final Jeopardy: '+FINAL.category:CATEGORIES[ci].name+' for '+VALUES[ri];
   $('clue').textContent=c.q||'Your question will appear here';
   $('answer').textContent=c.a||'Your answer will appear here';
-  $('answer').hidden=true;$('reveal').hidden=false;$('back').hidden=isFinal;
+  $('clue').hidden=isFinal;
+  $('answer').hidden=true;
+  $('reveal').textContent=isFinal?'Reveal question':'Reveal answer';
+  $('reveal').hidden=false;
+  $('back').hidden=isFinal;
   drawRows();
   $('dlg').showModal();
 }
 
-$('reveal').onclick=()=>{$('answer').hidden=false;$('reveal').hidden=true};
+$('reveal').onclick=()=>{
+  if(open==='final'&&$('clue').hidden){
+    $('clue').hidden=false;
+    $('reveal').textContent='Reveal answer';
+    return;
+  }
+  $('answer').hidden=false;
+  $('reveal').hidden=true;
+};
 $('done').onclick=()=>{if(open!=='final')S.used[open]=true;save();drawBoard();$('dlg').close()};
 $('back').onclick=()=>{delete S.used[open];delete S.results[open];save();drawScores();drawBoard();$('dlg').close()};
 $('final').onclick=()=>openClue('final');
@@ -180,6 +242,9 @@ function start(data){
   let saved=data&&data.teams?data:null;
   if(!saved)try{saved=JSON.parse(localStorage.getItem(KEY))}catch(e){}
   S=saved&&saved.teams?saved:fresh();
+  if(S.teams.length===3&&S.next===4){
+    S.teams.push({id:4,name:'Team 4',adj:0});S.next=5;save();
+  }
   drawScores();drawBoard();
 }
 window.claude?.hot?.snapshot(()=>S);
